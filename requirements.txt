@@ -1,0 +1,9 @@
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+lightgbm>=4.3
+openpyxl>=3.1      # reading HomeCredit_columns_description.xlsx
+jupyter>=1.0       # optional, for the notebook
+
+# development
+pytest>=8.0
