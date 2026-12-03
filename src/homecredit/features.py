@@ -51,3 +51,22 @@ ENGINEERED = [
     "EXT_PROD",
     "EXT_WEIGHTED",
 ]
+
+
+def build_matrices(train: pd.DataFrame, test: pd.DataFrame, target: str = "TARGET", id_col: str = "SK_ID_CURR"):
+    """Engineer features on train and test together and return (X, X_test, y, cat_cols).
+
+    Building both at once guarantees identical columns and identical category levels,
+    which LightGBM needs to read categoricals consistently at predict time.
+    """
+    full = pd.concat([train.drop(columns=target), test], keys=["train", "test"])
+    full = add_features(full)
+
+    cat_cols = [c for c in full.columns if full[c].dtype == object or pd.api.types.is_string_dtype(full[c])]
+    for c in cat_cols:
+        full[c] = full[c].astype("category")
+
+    X = full.loc["train"].drop(columns=id_col)
+    X_test = full.loc["test"].drop(columns=id_col)
+    y = train[target].to_numpy()
+    return X, X_test, y, cat_cols
